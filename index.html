@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SKYBOUND — A Sky Kingdom Adventure</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- LOADING -->
+<div id="loadingScreen">
+  <div class="logo-mark">SKYBOUND</div>
+  <div class="loading-bar-track"><div class="loading-bar-fill" id="loadingBarFill"></div></div>
+  <div class="loading-tip" id="loadingTip">Weaving the clouds...</div>
+</div>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="overlay hidden">
+  <div class="vignette"></div>
+  <div class="start-content glass-panel">
+    <h1 class="title">SKYBOUND</h1>
+    <p class="subtitle">Thousands of floating islands drift high above the clouds. Somewhere among them waits the legendary Sky Core.</p>
+    <div class="start-buttons">
+      <button id="newGameBtn" class="btn btn-primary">New Journey</button>
+      <button id="continueGameBtn" class="btn btn-secondary hidden">Continue Journey</button>
+      <button id="startSettingsBtn" class="btn btn-ghost">Settings</button>
+      <button id="startControlsBtn" class="btn btn-ghost">Controls</button>
+    </div>
+    <div class="start-footer">Use headphones for the full sky-wind experience</div>
+  </div>
+</div>
+
+<!-- CONTROLS PANEL -->
+<div id="controlsPanel" class="overlay hidden">
+  <div class="glass-panel controls-content">
+    <h2>Controls</h2>
+    <ul class="controls-list">
+      <li><span class="key">W A S D</span> Move</li>
+      <li><span class="key">Mouse</span> Look Around</li>
+      <li><span class="key">Space</span> Jump</li>
+      <li><span class="key">Shift</span> Sprint</li>
+      <li><span class="key">E</span> Interact / Talk / Continue Dialogue</li>
+      <li><span class="key">I</span> Inventory</li>
+      <li><span class="key">M</span> Map</li>
+      <li><span class="key">Esc</span> Pause</li>
+    </ul>
+    <button id="closeControlsBtn" class="btn btn-primary">Close</button>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settingsPanel" class="overlay hidden">
+  <div class="glass-panel settings-content">
+    <h2>Settings</h2>
+    <div class="setting-row">
+      <label>Mouse Sensitivity</label>
+      <input type="range" id="sensSlider" min="0.2" max="3" step="0.1" value="1">
+      <span id="sensValue">1.0</span>
+    </div>
+    <div class="setting-row">
+      <label>Master Volume</label>
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.6">
+      <span id="volumeValue">60%</span>
+    </div>
+    <div class="setting-row checkbox-row">
+      <label>Invert Mouse Y</label>
+      <input type="checkbox" id="invertYCheckbox">
+    </div>
+    <div class="setting-row checkbox-row">
+      <label>Dynamic Weather</label>
+      <input type="checkbox" id="autoWeatherCheckbox" checked>
+    </div>
+    <button id="closeSettingsBtn" class="btn btn-primary">Close</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="questPanel" class="glass-panel">
+    <div class="quest-panel-header">Quest Log</div>
+    <ul id="questList"></ul>
+  </div>
+
+  <div id="missionBanner" class="glass-pill"></div>
+
+  <div id="compassWrap">
+    <div class="compass-frame glass-pill">
+      <div id="compassDial">
+        <span class="c-n">N</span><span class="c-e">E</span><span class="c-s">S</span><span class="c-w">W</span>
+      </div>
+      <div class="compass-marker"></div>
+    </div>
+    <div id="compassLabel"></div>
+  </div>
+
+  <div id="rightPanel">
+    <canvas id="minimapCanvas" width="180" height="180"></canvas>
+    <div id="achievementToasts"></div>
+  </div>
+
+  <div id="bottomLeft" class="glass-panel">
+    <div class="crystal-row">
+      <div class="crystal-icon">◆</div>
+      <span id="crystalCountText">0 / 6</span>
+    </div>
+    <div class="stamina-track"><div id="staminaFill"></div></div>
+    <div id="inventoryQuickRow"></div>
+  </div>
+
+  <div id="interactPrompt" class="glass-pill hidden"></div>
+
+  <div id="dialogueBox" class="glass-panel hidden">
+    <div id="dialogueSpeaker"></div>
+    <div id="dialogueText"></div>
+    <div id="dialogueHint">Press E to continue</div>
+  </div>
+
+  <div id="controlsHint" class="glass-pill">WASD Move · Shift Sprint · Space Jump · E Interact · I Inventory · M Map · Esc Pause</div>
+</div>
+
+<!-- INVENTORY -->
+<div id="inventoryPanel" class="overlay hidden">
+  <div class="glass-panel inventory-content">
+    <h2>Inventory</h2>
+    <div id="inventoryList" class="inventory-grid"></div>
+    <div class="panel-hint">Press I to close</div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div id="mapOverlay" class="overlay hidden">
+  <div class="glass-panel map-content">
+    <h2>Sky Kingdom Map</h2>
+    <canvas id="fullMapCanvas" width="560" height="560"></canvas>
+    <div class="panel-hint">Press M to close</div>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="pauseMenu" class="overlay hidden">
+  <div class="glass-panel pause-content">
+    <h2>Paused</h2>
+    <button id="resumeBtn" class="btn btn-primary">Resume</button>
+    <button id="saveBtn" class="btn btn-secondary">Save Game</button>
+    <button id="pauseSettingsBtn" class="btn btn-ghost">Settings</button>
+    <button id="pauseControlsBtn" class="btn btn-ghost">Controls</button>
+    <button id="exitBtn" class="btn btn-danger">Exit to Menu</button>
+  </div>
+</div>
+
+<!-- ENDING -->
+<div id="endingBanner" class="overlay hidden">
+  <div class="glass-panel ending-content">
+    <h1>The Sky Kingdom Awakens</h1>
+    <p>You have reclaimed the Sky Core. Light spreads across the floating islands once more, and the ancient kingdom breathes again.</p>
+    <button id="endingContinueBtn" class="btn btn-primary">Continue Exploring</button>
+  </div>
+</div>
+
+<div id="saveToast" class="glass-pill hidden">Game Saved</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
